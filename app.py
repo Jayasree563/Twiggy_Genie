@@ -281,4 +281,6 @@ def call(tool: str, args: dict, authorization: str=Header("")):
     except (ToolError, ValueError, TypeError) as e: raise HTTPException(400, str(e))
     finally: REST_USER.reset(t)
 
+import agent
+agent.register(app, auth)
 app.mount("/", mcp_app)
