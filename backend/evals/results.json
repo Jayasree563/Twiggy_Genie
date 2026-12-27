@@ -1,0 +1,2 @@
+PS C:\Users\jayas\Downloads\Twiggy_Genie_submission (1)> Get-Content "$HOME\Downloads\Twiggy_Genie_submission (1)\backend\evals\results.json" -Raw -Encoding UTF8 | Set-Clipboard
+
