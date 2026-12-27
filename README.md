@@ -34,8 +34,8 @@ Runs the 25 sample intents in `backend/evals/intents.json` and saves `results.js
 **Results** (27 Dec 2026, live app, AI mode): 25 intents, 92% passed, 0 constraint violations, 2.72 tool calls on average, 2.84 s average latency. Cost was not recorded. Both failures ended with "The assistant is unavailable".
 
 ## Test login
-Email: ADD_EMAIL
-Password: ADD_PASSWORD
+- Email: tester@example.com
+- Password: your-test-password
 
 Free hosting may reset the database. If the login fails, sign up again on the page.
 
