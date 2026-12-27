@@ -30,10 +30,10 @@ REST: GET `/api/restaurants`, `/api/dishes`, `/api/orders`; PUT `/api/me`; `/api
 
 Results are saved to `backend/evals/results.json`. Pass checks are simple rules, so read the replies too.
 
-**Results** (26 Dec 2026, local run, keyword mode with no AI key): 40/40 passed, 0 constraint violations,
-1.82 tool calls on average, 0.04 s latency, $0 AI cost.
-Read with care: the keyword rules were written after seeing these intents and the pass checks are lenient,
-so this is not evidence of how well unseen requests are handled. The AI mode has not been evaluated.
+**Results** (27 Dec 2026, live site, Gemini 3.5 Flash-Lite): 23/25 passed (92%),
+0 constraint violations, 2.72 tool calls and 2.84 s latency on average. AI cost not calculated.
+Intents 3 and 4 failed because the assistant was unavailable. Pass checks are simple rules.
+An earlier 40/40 local run used keyword mode, not AI.
 
 ## Run on Windows
 Double-click `run.bat`. Without `LLM_API_KEY` the chat uses keyword rules (`rules.py`), not an AI model.
