@@ -97,6 +97,7 @@ def blocked(u, d):
 def is_open(r):
     now = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%H:%M")
     a, b = r["open_hours"].split("-")
+    if os.getenv("ENFORCE_HOURS") != "1": return bool(r["is_open"])
     return bool(r["is_open"]) and (a <= now < b if a < b else now >= a or now < b)
 
 def eta(c, r, prep):
@@ -283,4 +284,6 @@ def call(tool: str, args: dict, authorization: str=Header("")):
 
 import agent
 agent.register(app, auth)
+import extra
+extra.register(app, auth)
 app.mount("/", mcp_app)

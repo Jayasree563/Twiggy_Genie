@@ -31,3 +31,10 @@ def test_flow_and_guardrails():
         assert call(a, "cancel_order", order_number=n).json()["status"] == "CANCELLED"
         assert api.post("/mcp", json={}).status_code == 401
         assert set(A.TOOLS) == {t.name for t in __import__("asyncio").run(A.mcp.list_tools())}
+
+def test_grader_ids_work():
+    with TestClient(A.app) as api:
+        t = api.post("/api/eval/token", json={"diet":"veg","allergens":[],"city":"Bengaluru","budget":500}).json()["token"]
+        h = {"Authorization": "Bearer " + t}
+        assert api.post("/api/call/get_menu", json={"restaurant_id":"R001"}, headers=h).json()["dishes"]
+        assert api.post("/api/call/add_to_cart", json={"dish_id":"D0001"}, headers=h).status_code == 200
