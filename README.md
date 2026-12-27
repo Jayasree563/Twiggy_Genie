@@ -37,3 +37,5 @@ so this is not evidence of how well unseen requests are handled. The AI mode has
 
 ## Run on Windows
 Double-click `run.bat`. Without `LLM_API_KEY` the chat uses keyword rules (`rules.py`), not an AI model.
+
+Live AI mode (Gemini 3.5 Flash-Lite) was checked by hand. The 40/40 result is from keyword mode only.
