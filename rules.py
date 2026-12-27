@@ -28,7 +28,7 @@ async def reply(text, call):
     if re.search(r"\bcart\b|\btotal\b", t):
         v = await call("view_cart")
         return cart_text(v) + "." if v["items"] else "Your cart is empty."
-    if re.search(r"place (my |the )?order|checkout|confirm", t):
+    if re.search(r"place (my |the )?order|checkout|confirm|^(yes|ok|sure)\b", t):
         v = await call("preview_order")
         return v.get("error") or cart_text(v) + ". Press Preview order, then Confirm. I will not order without that."
 
