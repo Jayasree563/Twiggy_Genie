@@ -62,13 +62,18 @@ try{token=(await api('/api/'+kind,b)).token}catch(e){return alert(e.message)}sho
 function profile(){return{diet:$('diet').value,allergens:$('allergens').value.split(',').filter(x=>x.trim()),city:$('city').value,budget:+$('budget').value,address:$('address').value}}
 function lines(el,v){el.textContent='';v.items.forEach(i=>{add(el,i.quantity+' × '+i.name+'  ₹'+i.price*i.quantity);if(el.id==='cart')for(const[l,n]of[['−',i.quantity-1],['+',i.quantity+1],['Remove',0]])btn(el,l,async()=>{try{await tool('add_to_cart',{dish_id:i.dish_id,quantity:n,mode:'set'});cart()}catch(e){alert(e.message)}})});add(el,v.items.length?'Total ₹'+v.total+' / budget ₹'+v.budget:'Cart is empty')}
 async function cart(){$('pre').textContent='';try{lines($('cart'),await tool('view_cart'))}catch(e){add($('cart'),e.message)}}
-async function send(){const text=$('q').value.trim();if(!text)return;$('q').value='';$('send').disabled=true;add($('log'),text,'u');
+let pending=null;
+async function place(v){if(!pending||pending!==v)return;pending=null;if(v.large_order&&!confirm('This order is above ₹2000. Place it?'))return;
+try{const o=await tool('place_order',{confirmation_id:v.confirmation_id,confirm_large_order:v.large_order});const msg='Order '+o.order_number+' placed. Total ₹'+o.total;add($('log'),msg);history_.push({role:'assistant',content:msg});orders.push(o.order_number);await cart();track()}catch(e){add($('log'),e.message)}}
+async function send(){const text=$('q').value.trim();if(!text)return;$('q').value='';add($('log'),text,'u');
+if(pending&&/^(yes|yes please|confirm|haan)[.!]*$/i.test(text)){history_.push({role:'user',content:text});await place(pending);return}
+pending=null;let pv=null;$('send').disabled=true;
 try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({messages:[...history_.slice(-40),{role:'user',content:text}]})});
 if(!r.ok)throw Error('Chat failed. Reload and log in again.');const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
 for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const parts=buf.split('\n');buf=parts.pop();
 for(const s of parts){const e=JSON.parse(s);if(e.type==='tool')add($('log'),'▶ '+e.name+' '+JSON.stringify(e.input),'t');
-else if(e.type==='result')add($('log'),'✓ '+e.name+' '+JSON.stringify(e.output).slice(0,300),'t');else{add($('log'),e.text);if(e.history){history_=e.history;while(history_.length>40||history_[0]&&history_[0].role!=='user')history_.shift()}}}}
-await cart()}catch(e){add($('log'),e.message)}$('send').disabled=false}
+else if(e.type==='result'){if(e.name==='preview_order'&&e.output&&e.output.confirmation_id)pv=e.output;if(e.name==='add_to_cart')pv=null;add($('log'),'✓ '+e.name+' '+JSON.stringify(e.output).slice(0,300),'t')}else{add($('log'),e.text);if(e.history){history_=e.history;while(history_.length>40||history_[0]&&history_[0].role!=='user')history_.shift()}}}}
+await cart();if(pv){pending=pv;const v=pv;add($('log'),v.items.map(i=>i.quantity+' × '+i.name).join(', ')+' from '+v.restaurant+'. Total ₹'+v.total+', about '+v.eta_minutes+' min. Type yes or press Confirm.');btn($('log'),'Confirm order',()=>place(v))}}catch(e){add($('log'),e.message)}$('send').disabled=false}
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!$('send').disabled)send()};
 async function preview(){const el=$('pre');try{const v=await tool('preview_order');lines(el,v);add(el,v.restaurant+', about '+v.eta_minutes+' min');
 const b=document.createElement('button');b.textContent='Confirm order ₹'+v.total;el.append(b);
