@@ -26,14 +26,36 @@ search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order
 REST: GET `/api/restaurants`, `/api/dishes`, `/api/orders`; PUT `/api/me`; `/api/signup`, `/api/login`, `/api/me`, `/api/call/{tool}`, `/api/chat`. Design: see ARCHITECTURE.md.
 
 ## Evals
-    python backend/evals/run_evals.py https://twiggy-genie-pj36.onrender.com
+```
+python backend/evals/run_evals.py https://twiggy-genie-pj36.onrender.com
+```
+Runs the 25 sample intents in `backend/evals/intents.json` and saves `results.json`. Pass checks are simple rules, so read the replies too.
 
-Results are saved to `backend/evals/results.json`. Pass checks are simple rules, so read the replies too.
+**Results** (27 Dec 2026, live app, AI mode): 25 intents, 92% passed, 0 constraint violations, 2.72 tool calls on average, 2.84 s average latency. Cost was not recorded. Both failures ended with "The assistant is unavailable".
 
-**Results** (26 Dec 2026, local run, keyword mode with no AI key): 40/40 passed, 0 constraint violations,
-1.82 tool calls on average, 0.04 s latency, $0 AI cost.
-Read with care: the keyword rules were written after seeing these intents and the pass checks are lenient,
-so this is not evidence of how well unseen requests are handled. The AI mode has not been evaluated.
+## Test login
+Email: ADD_EMAIL
+Password: ADD_PASSWORD
+
+Free hosting may reset the database. If the login fails, sign up again on the page.
+
+## Feature status
+| Feature | Status |
+|---|---|
+| Sign up, login, profile | Done |
+| Search, menu, cart, order lifecycle | Done. ETA is measured from the city centre |
+| MCP tools with per-user token | Done. Output schemas are generic objects |
+| Web agent and confirmation | Done |
+| Allergen, diet and budget checks | Done, in server code |
+| Evals | 25 intents |
+| Streaming tool trace (G1) | Tool steps stream; reply text arrives at once |
+| Preference memory (G2) | Not done |
+| Live tracking (G3) | Page checks status every 10 s, no push |
+| Bonus features | Not done |
+
+## AI usage log
+- Claude: reviewed the code against the brief; wrote the chat confirmation change in `index.html`, the eval script and README sections.
+- ADD_OTHER_TOOLS_AND_WHAT_YOU_USED_THEM_FOR
 
 ## Run on Windows
 Double-click `run.bat`. Without `LLM_API_KEY` the chat uses keyword rules (`rules.py`), not an AI model.
